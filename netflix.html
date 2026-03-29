@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Netflix Recommender</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #141414, #1f1f3a);
+  color: white;
+  text-align: center;
+}
+
+/* Header */
+h1 {
+  padding: 15px;
+  background: linear-gradient(90deg, #e50914, #ff6a00);
+  margin: 0;
+}
+
+/* Search */
+input {
+  margin: 20px;
+  padding: 12px;
+  width: 60%;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+/* Buttons */
+.buttons button {
+  margin: 5px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 20px;
+  background: linear-gradient(45deg, #ff512f, #dd2476);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.buttons button:hover {
+  transform: scale(1.1);
+  background: linear-gradient(45deg, #36d1dc, #5b86e5);
+}
+
+/* Rows */
+.row {
+  display: flex;
+  overflow-x: auto;
+  padding: 10px;
+}
+
+/* Cards */
+.card {
+  min-width: 160px;
+  margin: 10px;
+  background: #222;
+  border-radius: 10px;
+  padding: 10px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.card img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.card:hover {
+  transform: scale(1.1);
+  background: linear-gradient(135deg, #ff6a00, #ee0979);
+}
+
+h2 {
+  margin-top: 20px;
+  color: #ffcc00;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎬 Netflix Recommender</h1>
+
+<input type="text" id="search" placeholder="Search movie..." onkeyup="searchMovie()">
+
+<div class="buttons">
+  <button onclick="filterGenre('All')">All</button>
+  <button onclick="filterGenre('Action')">Action</button>
+  <button onclick="filterGenre('Romance')">Romance</button>
+  <button onclick="filterGenre('Sci-Fi')">Sci-Fi</button>
+</div>
+
+<h2>Movies</h2>
+<div id="movies" class="row"></div>
+
+<h2>Recommended</h2>
+<div id="recommended" class="row"></div>
+
+<script>
+
+// Movie dataset with keywords for better recommendations
+let movies = [
+  {title:"Avengers", genre:"Action", keywords:["hero","marvel","battle"], image:"https://via.placeholder.com/150"},
+  {title:"Batman", genre:"Action", keywords:["hero","dc","dark"], image:"https://via.placeholder.com/150"},
+  {title:"John Wick", genre:"Action", keywords:["gun","revenge","fight"], image:"https://via.placeholder.com/150"},
+  {title:"Titanic", genre:"Romance", keywords:["love","ship","drama"], image:"https://via.placeholder.com/150"},
+  {title:"Notebook", genre:"Romance", keywords:["love","emotional","relationship"], image:"https://via.placeholder.com/150"},
+  {title:"La La Land", genre:"Romance", keywords:["music","love","dream"], image:"https://via.placeholder.com/150"},
+  {title:"Interstellar", genre:"Sci-Fi", keywords:["space","future","science"], image:"https://via.placeholder.com/150"},
+  {title:"Inception", genre:"Sci-Fi", keywords:["dream","mind","thriller"], image:"https://via.placeholder.com/150"},
+  {title:"Matrix", genre:"Sci-Fi", keywords:["ai","virtual","future"], image:"https://via.placeholder.com/150"}
+];
+
+// Display movies
+function displayMovies(list) {
+  let container = document.getElementById("movies");
+  container.innerHTML = "";
+
+  list.forEach(movie => {
+    container.innerHTML += `
+      <div class="card" onclick="recommend('${movie.title}')">
+        <img src="${movie.image}">
+        <h3>${movie.title}</h3>
+      </div>
+    `;
+  });
+}
+
+// Better recommendation logic
+function recommend(title) {
+  let selected = movies.find(m => m.title === title);
+
+  let recommended = movies.filter(m => {
+    return (
+      m.genre === selected.genre ||
+      m.keywords.some(k => selected.keywords.includes(k))
+    ) && m.title !== selected.title;
+  });
+
+  let container = document.getElementById("recommended");
+  container.innerHTML = "";
+
+  recommended.forEach(movie => {
+    container.innerHTML += `
+      <div class="card">
+        <img src="${movie.image}">
+        <h3>${movie.title}</h3>
+      </div>
+    `;
+  });
+}
+
+// Search
+function searchMovie() {
+  let value = document.getElementById("search").value.toLowerCase();
+
+  let filtered = movies.filter(m =>
+    m.title.toLowerCase().includes(value)
+  );
+
+  displayMovies(filtered);
+}
+
+// Genre filter
+function filterGenre(genre) {
+  if (genre === "All") {
+    displayMovies(movies);
+  } else {
+    let filtered = movies.filter(m => m.genre === genre);
+    displayMovies(filtered);
+  }
+}
+
+// Initial load
+displayMovies(movies);
+
+</script>
+
+</body>
+</html>
